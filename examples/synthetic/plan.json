@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "mode": "synthetic",
+  "engine": "synthetic",
+  "target": "local-fixture",
+  "selection": [
+    { "id": "registro-visible", "decision": "run", "reason": "Comprobar el listado con una fila de control conocida." },
+    { "id": "registro-inexistente", "decision": "omit", "reason": "La prueba de humo sólo cubre la consulta positiva." }
+  ]
+}

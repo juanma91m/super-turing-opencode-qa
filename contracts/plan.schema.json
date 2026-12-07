@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Plan QA v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "mode", "engine", "target", "selection"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "mode": { "enum": ["synthetic", "ticket"] },
+    "engine": { "$ref": "#/$defs/id" },
+    "target": { "$ref": "#/$defs/id" },
+    "ticket": { "type": "string", "pattern": "^[A-Z][A-Z0-9]{0,19}-[1-9][0-9]{0,11}$" },
+    "pr": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "baseSha", "headSha"],
+      "properties": {
+        "url": { "type": "string", "pattern": "^https://[a-zA-Z0-9][a-zA-Z0-9.-]*(?::[0-9]{1,5})?/[a-zA-Z0-9_./-]+$" },
+        "baseSha": { "$ref": "#/$defs/sha" },
+        "headSha": { "$ref": "#/$defs/sha" }
+      }
+    },
+    "revisions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["suiteSha", "runnerSha"],
+      "properties": {
+        "suiteSha": { "$ref": "#/$defs/sha" },
+        "runnerSha": { "$ref": "#/$defs/sha" }
+      }
+    },
+    "browserMode": { "enum": ["headless", "visible"] },
+    "evidence": { "enum": ["images", "images-and-video"] },
+    "selection": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2000,
+      "contains": { "properties": { "decision": { "const": "run" } }, "required": ["decision"] },
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "decision", "reason"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "decision": { "enum": ["run", "omit"] },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "\\S" }
+        }
+      }
+    }
+  },
+  "if": { "properties": { "mode": { "const": "ticket" } } },
+  "then": {
+    "required": ["ticket", "pr", "revisions", "browserMode", "evidence"],
+    "properties": { "engine": { "not": { "const": "synthetic" } } }
+  },
+  "else": {
+    "properties": { "engine": { "const": "synthetic" }, "target": { "const": "local-fixture" } },
+    "not": {
+      "anyOf": [
+        { "required": ["ticket"] }, { "required": ["pr"] }, { "required": ["revisions"] },
+        { "required": ["browserMode"] }, { "required": ["evidence"] }
+      ]
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,79}$" },
+    "sha": { "type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$" }
+  }
+}
