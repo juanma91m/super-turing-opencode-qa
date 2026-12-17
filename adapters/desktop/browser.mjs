@@ -41,13 +41,15 @@ function form({ login, marker, record }) {
 }
 
 async function start({ origin, settings }) {
-  const { runtime, loginPath, successTestId: marker } = settings;
+  const { runtime, loginPath, successTestId: marker, steps, mode = 'headless' } = settings;
+  assert(['headless', 'visible'].includes(mode));
   assert(path.isAbsolute(runtime) && /^\/[a-zA-Z0-9_/-]*$/.test(loginPath) && !loginPath.includes('//'));
   assert(/^[a-zA-Z0-9_-]{1,80}$/.test(marker));
   const login = origin + loginPath;
   const { chromium } = createRequire(import.meta.url)(path.join(runtime, 'node_modules/playwright-core'));
   const browser = await chromium.launch({
-    executablePath: path.join(runtime, 'browser/chrome'), chromiumSandbox: true, headless: true,
+    executablePath: path.join(runtime, 'browser/chrome'), chromiumSandbox: true, headless: mode !== 'visible',
+    args: mode === 'visible' && !process.env.DISPLAY && process.env.WAYLAND_DISPLAY ? ['--ozone-platform=wayland'] : [],
   });
   try {
     const context = await browser.newContext({ serviceWorkers: 'block', acceptDownloads: false });
@@ -79,9 +81,38 @@ async function start({ origin, settings }) {
     const record = await receive();
     if (!Array.isArray(record) || record.length !== 2 || !await check(record)) return;
     await page.getByTestId(marker).waitFor({ state: 'visible', timeout: 8000 });
-    if (!blocked && new URL(page.url()).origin === origin && page.frames().length === 1 &&
-        !await page.locator('input[type=password]:visible,input[autocomplete=one-time-code]:visible').count()) {
-      process.stdout.write('submitted\n');
+    record.fill(null);
+    const safe = async () => !blocked && new URL(page.url()).origin === origin && page.frames().length === 1 &&
+      !await page.locator('input[type=password]:visible,input[autocomplete=one-time-code]:visible').count();
+    if (!await safe()) return;
+    process.stdout.write('submitted\n');
+    if (!steps?.length) return;
+    page.setDefaultTimeout(8000);
+    while (await safe()) {
+      const name = await receive();
+      if (!await safe() || name === 'close') return;
+      if (name === 'snapshot') {
+        const visible = [];
+        for (const step of steps) if (await page.getByTestId(step.target).isVisible()) visible.push(step.name);
+        if (!await safe()) return;
+        process.stdout.write(JSON.stringify(visible) + '\n');
+        continue;
+      }
+      const step = steps.find(s => s.name === name);
+      if (!step) return;
+      const locator = page.getByTestId(step.target);
+      if (step.action === 'wait') await locator.waitFor({ state: 'visible' });
+      else {
+        if (!await locator.isVisible() || !await safe()) return;
+        if (step.action === 'click') await locator.click();
+        else if (step.action === 'select') await locator.selectOption({ value: step.value });
+        else if (step.action === 'press') await locator.press(step.value);
+        else if (step.action === 'fill') {
+          await locator.and(page.locator('input[type=text],input:not([type]),textarea')).fill(step.value);
+        } else return;
+      }
+      if (!await safe()) return;
+      process.stdout.write('done\n');
     }
   } finally { await browser.close(); }
 }

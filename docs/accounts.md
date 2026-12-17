@@ -31,7 +31,7 @@ igual que el origen. Nunca usar un usuario real como alias. Origen canónico
 HTTPS o HTTP en `localhost`, `127.0.0.1` o `[::1]`, con puerto no estándar
 explícito y sin ruta, usuario, parámetros ni fragmento.
 
-Cada operación registra una herramienta independiente que sólo acepta `alias`.
+Cada operación registra una herramienta independiente identificada por `alias`.
 Habilitar el mínimo en el perfil del consumidor; denegar a los demás roles.
 
 | Operación | Acción | Resultado positivo |
@@ -39,6 +39,7 @@ Habilitar el mínimo en el perfil del consumidor; denegar a los demás roles.
 | `register` | `qa-account-register` | `stored`: alta o reemplazo local |
 | `login` | `qa-account-login` | `submitted`: envío, no prueba de autenticación |
 | `forget` | `qa-account-forget` | `removed`: eliminación local |
+| `step` | `qa-account-step` | `done`, nombres visibles o `closed`; sólo en sesión interactiva |
 
 Sólo una sesión directa vigente del agente indicado, en la raíz aprobada.
 El adaptador pide confirmación por operación con recurso único y `save: []`,
@@ -57,14 +58,14 @@ el consumidor, con `node_modules/playwright-core` y `browser/chrome`. Requiere
 No descarga binarios. El consumidor debe verificar la integridad de los módulos,
 el runtime y el catálogo antes de habilitarlo y rechazar cambios posteriores.
 
-Usa procesos descartables y pipes anónimos. Sólo el proceso de escritorio
-recibe el entorno gráfico. Para uso y eliminación hay una segunda confirmación
+Usa procesos descartables y pipes anónimos. El navegador recibe el transporte
+gráfico sólo en modo visible. Para uso y eliminación hay una segunda confirmación
 local en Zenity: una petición por stdin no demuestra autorización del host.
 El alta pide los dos datos en el escritorio. Proteger el acceso al escritorio
 y al llavero del sistema independientemente de los permisos del agente.
 
 El [navegador incluido](../adapters/desktop/browser.mjs) es una comprobación
-acotada de ingreso **headless** con Chromium en sandbox. Requiere la ruta
+acotada de ingreso con Chromium en sandbox, headless por defecto. Requiere la ruta
 exacta de login, un único `input[autocomplete=username]` vacío, una contraseña
 vacía y un botón de envío del mismo formulario. No usar con SSO, ventanas
 adicionales, MFA, iframes o aplicaciones que requieran redirecciones HTTP,
@@ -74,9 +75,39 @@ de acceso visible. No prueba la identidad ni el caso funcional. Se cierra al
 finalizar, sin compartir estado con otra herramienta. El filtrado de requests
 no es un sandbox de red: usar sólo aplicaciones de prueba confiables.
 
+### Continuar en el navegador del caso
+
+Para habilitar esta opción, crear **una** instancia de `desktopCases()` por
+plugin desde `desktop-worker.mjs`. Incluir `login` y `step` en `operations`,
+pasar `close: cases.close` a `registerAccounts` y llamar a
+`cases.run(op, account, context, settings)` desde `runApproved` después de
+revalidar los bindings. Retornar `() => cases.close()` al descargar el plugin.
+`stepsByAlias` es un `Map` de alias a listas locales de pasos revisados:
+
+```js
+new Map([['sample', [
+  {name: 'buscar', action: 'fill', target: 'query', value: 'fixture'},
+  {name: 'mostrar', action: 'click', target: 'show'},
+  {name: 'esperar', action: 'wait', target: 'result'}
+]]])
+```
+
+Hasta 32 pasos por alias. `target` es un `data-testid`. `fill`, `select` y
+`press` usan únicamente el `value` sintético declarado; `click` y `wait` no
+admiten datos. No incluir credenciales, datos personales, operaciones sensibles
+ni cambios remotos no aprobados. Sólo `login` con pasos admite `mode: "visible"`
+por pedido explícito; el modo no se puede cambiar durante la sesión.
+
+`qa-account-step` recibe `alias` y `step`. `snapshot` devuelve sólo los nombres
+de pasos con controles visibles, no el DOM. Para ejecutar un paso enviar su
+nombre. `close` descarta el navegador. Un alias sin pasos mantiene el cierre
+automático tras la comprobación. Nunca abrir otro navegador para continuar.
+La sesión está ligada al mismo chat y cuenta; se cierra por inactividad a los
+10 minutos. Un error o resultado incierto no habilita reintentos.
+
 ### Contrato para otros consumidores
 
-`runApproved(op, account, { sessionID, signal })` recibe únicamente una
+`runApproved(op, account, { sessionID, signal, mode, steps, step })` recibe una
 referencia `{project, environment, origin, alias}` y el contexto de ejecución.
 Debe vincular el worker a esa sesión, cancelar al abortar, limitar su vida y
 no compartir navegador entre sesiones. Enviar una sola operación por un

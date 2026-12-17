@@ -113,3 +113,22 @@ test('serialize calls, suppress raw output and never retry ambiguous outcomes', 
   assert.equal(await f.run(), 'unconfirmed');
   assert.equal(attempts, 2);
 });
+
+test('interactive continuation is opt-in, confirmed and projects only known action names', async () => {
+  const steps = [{ name: 'review', action: 'click', target: 'details' }];
+  const binding = { operations: ['login','step'], stepsByAlias: new Map([['sample', steps]]), close() {} };
+  const input = { alias: 'sample', mode: 'visible' };
+  assert.equal(await (await fixture()).run(input), 'blocked');
+  await assert.rejects(fixture({ ...binding, operations: ['step'] }));
+  await assert.rejects(fixture({ ...binding, stepsByAlias: new Map([['sample', [{ ...steps[0], action: 'evaluate' }]]]) }));
+  const f = await fixture(binding);
+  assert.equal(await f.run(input), 'submitted');
+  assert(f.requests[0].message.includes('visible'));
+  for (const args of [{ step: 'other' }, { step: 'review', target: 'else' }, { step: 'close', mode: 'headless' }])
+    assert.equal(await f.run({ alias: 'sample', ...args }, 'step'), 'blocked');
+  assert.equal(f.requests.length, 1);
+  const accepted = await fixture({ ...binding, runApproved: async () => ['review'] });
+  assert.equal(await accepted.run({ alias: 'sample', step: 'snapshot' }, 'step'), 'visible: review');
+  const invalid = await fixture({ ...binding, runApproved: async () => ['unknown page content'] });
+  assert.equal(await invalid.run({ alias: 'sample', step: 'snapshot' }, 'step'), 'unconfirmed');
+});
