@@ -45,6 +45,9 @@ Un `plan` válido para un ticket sólo confirma estructura, no habilitación.
   genérica y catálogo sintético. Los [tres perfiles candidatos de OpenCode](adapters/opencode/agents/)
   son nativos V2, no se instalan automáticamente y sólo permiten el ejemplo
   sintético sin una integración del consumidor.
+  Los [adaptadores opcionales de cuentas QA](docs/accounts.md) separan la
+  confirmación de OpenCode del llavero de escritorio. No se cargan desde
+  el runner ni habilitan acceso al instalar este repo.
 - **El consumidor:** `.feature`, pasos, fixtures, catálogo, destinos y motor.
   Puede fijar una revisión de este repo sin que el runner conozca su producto.
   Para Playwright-BDD, el `.feature` y los pasos son fuente; los specs generados
