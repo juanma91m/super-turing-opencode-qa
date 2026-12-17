@@ -155,3 +155,25 @@ bwrap --unshare-net --ro-bind / / --tmpfs /tmp --tmpfs /run --dev /dev \
   --setenv QA_HOST_NET_NS "$(readlink /proc/self/ns/net)" \
   -- /usr/bin/python3 -I -B test/browser_fixture.py
 ```
+## Adaptador personal independiente
+
+`adapters/personal/plugin` conserva `qa-browser` como integración opcional
+separada. No forma parte del runner, no reemplaza el catálogo por proyecto y
+no concede permisos al instalar el repo. El owner debe verificar y archivar
+sus fuentes en `bundle/qa/qa-browser` del perfil privado, comprobar Playwright
+0.0.86 y el pin de Node, y seleccionar ubicaciones físicas explícitas.
+
+Sólo `master-dev` directo. Registrar, ingresar o eliminar exige una nueva
+confirmación nativa con alias y, para login, URL exacta elegida por el
+operador (HTTPS o HTTP loopback, sin parámetros, fragmentos o credenciales).
+Usar únicamente sitios y cuentas de prueba confiables: el sitio elegido
+recibe la clave. El alias es personal, no está limitado por el catálogo
+portable. No trasladar cuentas entre adaptadores. La contraseña de registro
+se escribe en el escritorio; Secret Service guarda la cuenta localmente.
+
+La sesión de navegación dura hasta `close`, pérdida de origen o diez minutos
+sin uso. Sus pasos de UI no son nuevas autorizaciones para operar sistemas
+reales. El modo visible se pide en `login`; ambos modos son aislados. No se
+importan perfiles, destinos, estados de login ni credenciales. Probar con
+`node --test adapters/personal/test-access.mjs` y, en red descartable, el
+fixture loopback de `test-browser.py` con un perfil de prueba gestionado.
