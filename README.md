@@ -1,13 +1,23 @@
 # Super Turing OpenCode QA
 
 Contrato y runner portables para validar cambios con una selección explícita de
-pruebas. Master-QA coordina la validación; `planner-qa` prepara el plan. Una
-persona o CI puede ejecutar el runner sin ninguno de los dos.
+pruebas. Master-QA coordina; `planner-qa` diseña los casos y prepara los datos;
+`exec-qa` ejecuta el guion y devuelve la evidencia. Una persona o CI puede
+ejecutar el runner sin agentes.
 
 **Estado: bootstrap sintético.** La CLI y el catálogo de ejemplo se ejecutan sin
 red, navegador, dependencias de npm ni credenciales. Los planes de tickets se
 pueden validar por estructura, pero su ejecución se bloquea. No se incluye un
 conector de PR, Playwright-BDD activo, Jira, BBDD ni integración con entornos.
+
+Para un ticket, el [contrato](docs/contract.md#decidir-qué-se-puede-probar-ya)
+separa el criterio principal, las regresiones y la validación del runner.
+Una prueba humana autorizada puede aportar evidencia aunque este bootstrap
+no pueda ejecutar el ticket. No se cambian el destino ni los datos por
+defecto para conseguir una corrida.
+
+Para evaluar la selección de casos y no sólo el cableado, usá los
+[pedidos ficticios y la rúbrica de planning](docs/calibracion-planning.md).
 
 ## Probarlo
 
@@ -32,8 +42,9 @@ Un `plan` válido para un ticket sólo confirma estructura, no habilitación.
 ## Qué versiona cada capa
 
 - **Este repo:** [contrato](docs/contract.md), [schemas](contracts/), CLI
-  genérica y catálogo sintético. Los [perfiles candidatos de OpenCode](adapters/opencode/agents/)
-  no se instalan ni se activan automáticamente.
+  genérica y catálogo sintético. Los [tres perfiles candidatos de OpenCode](adapters/opencode/agents/)
+  son nativos V2, no se instalan automáticamente y sólo permiten el ejemplo
+  sintético sin una integración del consumidor.
 - **El consumidor:** `.feature`, pasos, fixtures, catálogo, destinos y motor.
   Puede fijar una revisión de este repo sin que el runner conozca su producto.
   Para Playwright-BDD, el `.feature` y los pasos son fuente; los specs generados
