@@ -8,9 +8,20 @@ from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'adapters' / 'desktop'))
 import qa_credentials as qa
+import worker
 
 
 class Desktop(unittest.TestCase):
+    def test_pipe_alone_cannot_use_or_remove_an_account(self):
+        with patch.dict(qa.os.environ, {}, clear=True), patch.object(worker, 'operate') as execute, \
+                patch.object(worker.subprocess, 'Popen') as launch:
+            for op in ['login', 'forget']:
+                self.assertEqual(worker.run(dict(op=op, account=dict(project='synthetic', environment='lab',
+                                                                     alias='sample', origin='https://example.invalid'))),
+                                 'cancelled')
+            execute.assert_not_called()
+            launch.assert_not_called()
+
     def test_hidden_dialog_uses_only_desktop_environment(self):
         desktop = object.__new__(qa._Desktop)
         account = qa.Account('synthetic', 'lab', 'https://example.invalid', 'sample')

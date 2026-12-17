@@ -1,8 +1,9 @@
 # Cuentas QA: integración opcional
 
 El repositorio aporta dos módulos, no una instalación activa. El consumidor
-aporta el catálogo privado, los permisos, el canal local de confianza y el
-navegador aislado. Si falta alguno, no habilitar la operación correspondiente.
+aporta el catálogo privado, los permisos y el runtime revisado. Puede usar
+el worker aislado incluido o implementar el contrato de abajo. Si falta
+un requisito, no habilitar la operación correspondiente.
 El plan, la página y el código bajo prueba no son fuentes de autorización.
 
 ## OpenCode V2
@@ -47,6 +48,34 @@ que silencien la confirmación. No exponer por ejecución genérica.
 
 ## Worker local y escritorio
 
+El puente [`runDesktop`](../adapters/opencode/desktop-worker.mjs) recibe los
+tres argumentos de `runApproved` y un cuarto argumento para `login`:
+`{runtime, loginPath, successTestId}`. Resolverlo desde el catálogo aprobado
+por alias, nunca desde el input. `runtime` debe ser una raíz verificada por
+el consumidor, con `node_modules/playwright-core` y `browser/chrome`. Requiere
+`/usr/bin/node`, `/usr/bin/python3` y `/dev/shm` privado por corrida en Linux.
+No descarga binarios. El consumidor debe verificar la integridad de los módulos,
+el runtime y el catálogo antes de habilitarlo y rechazar cambios posteriores.
+
+Usa procesos descartables y pipes anónimos. Sólo el proceso de escritorio
+recibe el entorno gráfico. Para uso y eliminación hay una segunda confirmación
+local en Zenity: una petición por stdin no demuestra autorización del host.
+El alta pide los dos datos en el escritorio. Proteger el acceso al escritorio
+y al llavero del sistema independientemente de los permisos del agente.
+
+El [navegador incluido](../adapters/desktop/browser.mjs) es una comprobación
+acotada de ingreso **headless** con Chromium en sandbox. Requiere la ruta
+exacta de login, un único `input[autocomplete=username]` vacío, una contraseña
+vacía y un botón de envío del mismo formulario. No usar con SSO, ventanas
+adicionales, MFA, iframes o aplicaciones que requieran redirecciones HTTP,
+WebSockets o recursos de otro origen. No saltea factores. Sólo emite `submitted`
+si aparece el `data-testid` de éxito configurado, antes ausente, sin formulario
+de acceso visible. No prueba la identidad ni el caso funcional. Se cierra al
+finalizar, sin compartir estado con otra herramienta. El filtrado de requests
+no es un sandbox de red: usar sólo aplicaciones de prueba confiables.
+
+### Contrato para otros consumidores
+
 `runApproved(op, account, { sessionID, signal })` recibe únicamente una
 referencia `{project, environment, origin, alias}` y el contexto de ejecución.
 Debe vincular el worker a esa sesión, cancelar al abortar, limitar su vida y
@@ -83,3 +112,15 @@ debe implementar su propia confirmación interactiva equivalente.
 `npm test` prueba el control de acceso con contexto simulado. Ejecutar además
 `python3 -I -B test/test_qa_credentials.py` para los dobles de escritorio,
 llavero y navegador. Ninguna prueba necesita servicios, red o cuentas.
+
+Integración opcional con Chromium real, llavero simulado y dos orígenes de
+loopback. Requiere Bubblewrap y `QA_RUNTIME` apuntando a una distribución
+ya verificada, nunca al perfil del navegador:
+
+```sh
+bwrap --unshare-net --ro-bind / / --tmpfs /tmp --tmpfs /run --dev /dev \
+  --tmpfs /dev/shm --proc /proc --clearenv --setenv HOME /tmp \
+  --setenv PATH /usr/bin:/bin --setenv QA_RUNTIME "$QA_RUNTIME" \
+  --setenv QA_HOST_NET_NS "$(readlink /proc/self/ns/net)" \
+  -- /usr/bin/python3 -I -B test/browser_fixture.py
+```
