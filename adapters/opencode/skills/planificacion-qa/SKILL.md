@@ -27,6 +27,16 @@ no autentiques ni consultes datos remotos para rellenar precondiciones.
    escenario: ID estable, criterio/riesgo, precondición verificable, acción,
    esperado inequívoco, fuente del esperado y vía aprobada para observar la
    aserción. El resultado observado no se usa para inventar el esperado.
+   Separá proactivamente las reglas que requieran testigos o contrastes
+   distintos. También ante un bloqueo, proponé qué parte se puede comprobar
+   ahora y qué riesgo queda sin cubrir. Conservá ID, criterio, fuente,
+   esperado y vínculos del original; enlazá cada subcaso explícitamente.
+   No cambies un guion aprobado sin revisar y autorizar la nueva versión.
+   Al retomar, contrastá los bloqueos anteriores con las capacidades actuales.
+   Si cambió una precondición, presentá el cambio concreto: ID, testigo,
+   acción, esperado, fuente, riesgo residual y autorización necesaria.
+   Separá el requisito del mecanismo para demostrarlo. Declarar vías
+   alternativas no permite relajar el criterio ni reinterpretar intentos.
    Si depende de una política, fijá la variante antes o separala en pruebas
    controladas. Si falta una definición material, pedí sólo esa definición
    y continuá con lo independiente.

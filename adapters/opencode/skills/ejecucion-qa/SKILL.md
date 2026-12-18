@@ -25,3 +25,12 @@ description: "Ejecuta un guion de QA fijado y registra evidencia y resultados si
   obligatorio como aprobado sin evidencia.
 - Entregá el resultado y comentario copiable por intento. Referenciá sólo
   evidencias existentes y sanitizadas; no publiques ni transiciones tickets.
+  Al consolidar, separá por criterio lo vigente, parcial, histórico y
+  pendiente. No traslades resultados entre alcances incompatibles ni
+  apruebes el criterio integral por el éxito de un subcaso. Distinguí
+  comportamiento observado, versión servida, integración y liberación.
+  Identificá la vía aprobada que aportó la evidencia. Si contradice el
+  esperado o falta una vía necesaria, explicá la diferencia y proponé
+  una revisión separada; no adaptes el guion al resultado observado.
+  Antes de cerrar, agotadas las alternativas seguras del pedido, indicá
+  qué intervención concreta destrabaría cada pendiente y quién la realiza.
