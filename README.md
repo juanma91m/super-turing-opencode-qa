@@ -19,6 +19,12 @@ defecto para conseguir una corrida.
 Para evaluar la selección de casos y no sólo el cableado, usá los
 [pedidos ficticios y la rúbrica de planning](docs/calibracion-planning.md).
 
+`src/controlled-responses.mjs` es un doble de transporte en memoria para
+adaptadores de prueba. Retiene respuestas por clave e intento, permite
+completarlas fuera de orden y observa el aborto incluso durante la espera
+entre intentos. No intercepta red ni instala un runner. El adaptador decide
+qué consumidor montar, qué observar y cuándo cerrar las solicitudes.
+
 ## Probarlo
 
 Requiere Node.js 22 o posterior:
@@ -41,6 +47,13 @@ Un `plan` válido para un ticket sólo confirma estructura, no habilitación.
 
 ## Qué versiona cada capa
 
+- **Decisión de Master-QA:** el bloque `master-qa:core-v1` del
+  [rol portable](adapters/opencode/agents/master-qa.md) contiene sólo
+  criterio de trabajo. Un consumidor puede incluir ese bloque íntegro en
+  su rol al empaquetar, sin importar el frontmatter ni el perfil sintético.
+  El consumidor aporta capacidades, límites, autorizaciones y política de
+  aceptación. Si el bloque falta, cambia de versión o es ambiguo, detener
+  la composición. Es texto estático, no un cargador ni un grant.
 - **Este repo:** [contrato](docs/contract.md), [schemas](contracts/), CLI
   genérica y catálogo sintético. Los [tres perfiles candidatos de OpenCode](adapters/opencode/agents/)
   son nativos V2, no se instalan automáticamente y sólo permiten el ejemplo

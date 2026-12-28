@@ -43,6 +43,24 @@ omisiones como obligaciones y separar duplicaciones de evidencia complementaria.
 No equiparar checkout, referencia de trabajo, PR, CI y versión desplegada.
 Ante divergencias explicitar la revisión analizada y el límite de la evidencia.
 
+Justificar la materialidad de los controles: distinguir exigencias, riesgos,
+condiciones de reproducción y propuestas. Una vía ausente sólo impide decidir
+lo que no pueda verificarse de otro modo. Si la procedencia es obligatoria,
+anticipar la correlación necesaria antes del estímulo. Evaluar anomalías y
+demoras respecto de criterios o referencias comparables; los agregados no
+acreditan causalidad. El consumidor define la política de aceptación final.
+
+La suficiencia se decide por afirmación, no por cantidad de documentos. Por
+ejemplo, un inventario de controles y el total de una ejecución pueden
+coincidir aunque se haya omitido un control y repetido otro. Un detalle
+identificable de la misma ejecución puede resolver esa duda, pero no una
+condición del entorno que no registra. Si sólo se exige el resultado global,
+no introducir la identificación individual como condición adicional.
+Si el contrato requiere un comprobante específico, respetarlo. En los demás
+casos, pedir sólo el dato que cambiaría la decisión por una vía disponible
+o indicar cómo obtenerlo si no se conservó. No combinar intentos para
+construir un resultado ni sustituir la procedencia por indicios coincidentes.
+
 El plan legible es una vista de la misma revisión del inventario y el
 guion, no otro plan editable. Incluir fuentes, datos requeridos, acción,
 esperado, método, prueba localizada y pendientes incluso sin escenarios.
@@ -88,7 +106,13 @@ retomar. No incluye autenticación ni prueba funcional.
   El perfil de cada caso expresa lo necesario para probarlo, no un ID de
   ticket como regla de búsqueda. Usar sólo perfiles y mecanismos del
   consumidor, sin inferir permisos por el contenido del guion.
-- Si no hay candidato, proponer la preparación mínima: qué crear, para quién,
+- No confundir una búsqueda conjunta fallida con ausencia por caso.
+  Revisar condiciones indispensables, alternativas y límites de la fuente.
+  Si la búsqueda sigue incompleta, continuarla o identificar qué impide
+  retomarla; no delegarla al operador. Si falta acceso, solicitar sólo la
+  referencia o permiso preciso. Documentar alcance, evidencia, alternativa
+  descartada y próximo control, sin identidades ni consultas privadas.
+- Sin candidato en el alcance comprobado, proponer la preparación mínima: qué crear, para quién,
   destino, efectos y cómo comprobarlo. Sólo hacerlo por UI si el entorno y
   acción concreta están autorizados y hay un mecanismo capaz de restringirlos.
   Si no, guiar al operador. No escribir mediante SQL en este flujo.
@@ -151,6 +175,14 @@ puede hacer manualmente cuando sus propias precondiciones estén cubiertas;
 la regresión y el runner siguen sin validar. No cambiar el oráculo para
 obtener un verde ni usar lo observado como valor esperado independiente.
 
+El esperado debe discriminar el fallo del sistema bajo prueba. Validar una
+integración no implica auditar al proveedor. Según el criterio, puede bastar
+con contrastar el contrato y la entrada efectiva o controlada con la salida.
+Una traza sólo acredita lo que registra; no inferir uso a partir del envío.
+La evidencia a observar durante la ejecución no es un dato previo que deba
+aportar el operador. No descartar exigencias explícitas ni dar por acreditado
+lo que no pueda observarse.
+
 ## Plan y resultado v1
 
 El plan legible puede incluir el mapa de impacto y la preparación. El
@@ -189,9 +221,51 @@ tiene precondiciones y vía de comprobación habilitadas. Conservar los demás
 casos y sus motivos. Una acción, una captura o una pantalla accesible no
 acreditan una aserción: vincular el esperado independiente, la observación
 y su comparación al caso, revisión, destino, build e intento. Sin evidencia
-suficiente no corresponde PASS ni FAIL. El resultado de la corrida no
+suficiente no corresponde PASS ni FAIL, tampoco para casos opcionales.
+El planificador define qué hay que demostrar. El ejecutor elige y conserva
+artefactos pertinentes del intento, no una bitácora de pasos. El consumidor
+debe verificar origen, alcance e integridad antes de aceptar un veredicto;
+un texto del agente o una huella sin contenido revisable no son evidencia.
+Dentro del alcance autorizado el ejecutor puede adaptar la exploración y
+esperar condiciones verificables. Una vista parcial no prueba ausencia.
+Una observación del estado actual no sustituye una transición exigida;
+un diagnóstico de entrega o espera no sustituye al resultado. Si el efecto
+de una acción es incierto, investigar sin repetirla ni ampliar permisos.
+El coordinador revisa suficiencia y comunica sólo lo necesario. Una respuesta
+proyectada o un fragmento de log requieren sanitización y correlación; no se
+infiere procedencia por igualdad de valores. El resultado de la corrida no
 certifica la aceptación del ticket: para RTA acreditar también el alcance
 completo y las obligaciones materiales de otras capas en la revisión vigente.
+
+### Revisiones parciales
+
+Separar, cuando sean independientes, el resultado observable, el contrato
+controlado y la integración efectiva del despliegue. Cada obligación conserva
+su exigencia y veredicto; la falta de una señal afecta sólo a las afirmaciones
+que la necesiten. Una revisión no convierte evidencia insuficiente en éxito.
+
+El consumidor puede distinguir antecedentes de casos intactos comparando
+los originales verificados: destino, revisión de código, contexto común,
+escenario, obligatoriedad, datos y obligaciones vinculadas. El ID por sí solo
+no alcanza. Conservar intento, revisión y resultado de origen, sin acumular
+cobertura vigente, conceder permisos ni certificar otro despliegue.
+
+Cuando cambia la revisión de código, distinguir el análisis de impacto de
+la acreditación. Una referencia de actor o dato compatible puede conservarse
+como pendiente, con alcance revisado y autorización explícita. No transferir
+la selección verificada, los controles de ejecución ni el veredicto.
+
+### Evidencia de otras capas
+
+Desarrollo produce pruebas y reportes. CI identifica la revisión completa,
+el run, los jobs requeridos y los artefactos. El responsable del despliegue
+vincula los builds servidos y las señales de integración. El consumidor
+autorizado verifica origen, integridad, resultado y correspondencia de cada
+obligación con ticket, revisión de código, alcance y ambiente cuando aplique.
+Entrega una referencia verificable por obligación; no basta un total de tests.
+QA diferencia prueba localizada, ejecución informada y referencia acreditada
+por el consumidor. No obtiene autoridad para ejecutar comandos, consultar
+servicios o certificar una versión a partir de una referencia en texto libre.
 
 ## Integración posterior con un consumidor
 
